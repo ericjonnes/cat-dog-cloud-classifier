@@ -68,6 +68,8 @@ def main():
     # Persist the best validation weights that the checkpoint saved.
     model = tf.keras.models.load_model(args.output)
     loss, accuracy = model.evaluate(test, verbose=0)
+    # Keep the submitted/deployed model small: inference needs weights, not optimizer state.
+    tf.keras.models.load_model(args.output, compile=False).save(args.output)
     metrics = {"test_loss": float(loss), "test_accuracy": float(accuracy),
                "epochs_run": len(history.history["loss"]),
                "class_mapping": {"cat": 0, "dog": 1}}

@@ -1,0 +1,8 @@
+{
+  "test_loss": 0.5456811785697937,
+  "test_accuracy": 0.7332000136375427,
+  "class_mapping": {
+    "cat": 0,
+    "dog": 1
+  }
+}
