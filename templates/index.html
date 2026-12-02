@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cat or Dog?</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f4f5f3; color: #213126; }
+    body { min-height: 100vh; display: grid; place-items: center; margin: 0; padding: 20px; box-sizing: border-box; }
+    main { width: min(100%, 520px); background: white; padding: clamp(24px, 5vw, 48px); border-radius: 20px; box-shadow: 0 12px 40px #18261b18; }
+    h1 { margin: 0 0 8px; font-size: 2.2rem; }
+    p { line-height: 1.5; color: #526456; }
+    label { display: block; margin: 24px 0 12px; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; }
+    img { width: 100%; max-height: 320px; object-fit: contain; margin-top: 20px; border-radius: 12px; background: #f4f5f3; }
+    button { margin-top: 20px; padding: 12px 24px; border: 0; border-radius: 9px; color: white; background: #245c3b; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #result { min-height: 1.6em; font-weight: 600; color: #245c3b; }
+    #result.error { color: #a72727; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cat or dog?</h1>
+    <p>Choose a photo and the classifier will make its best guess.</p>
+    <form id="form">
+      <label for="image">Photo (JPEG, PNG, or WebP; up to 3 MB)</label>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <img id="preview" alt="Selected photo preview" hidden>
+      <button id="submit" type="submit">Classify photo</button>
+    </form>
+    <p id="result" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    const form = document.querySelector('#form');
+    const fileInput = document.querySelector('#image');
+    const preview = document.querySelector('#preview');
+    const result = document.querySelector('#result');
+    const button = document.querySelector('#submit');
+    let previewUrl;
+    fileInput.addEventListener('change', () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      const file = fileInput.files[0];
+      preview.hidden = !file;
+      if (file) { previewUrl = URL.createObjectURL(file); preview.src = previewUrl; }
+      result.textContent = '';
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) return;
+      result.classList.remove('error');
+      result.textContent = 'Classifying…';
+      button.disabled = true;
+      try {
+        const data = new FormData();
+        data.append('image', file);
+        const response = await fetch('/api/predict', { method: 'POST', body: data });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || 'Classification failed.');
+        result.textContent = `Looks like a ${body.label}! (${Math.round(body.confidence * 100)}% confidence)`;
+      } catch (error) {
+        result.classList.add('error');
+        result.textContent = error.message || 'Could not reach the service.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
