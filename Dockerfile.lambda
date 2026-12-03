@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TF_CPP_MIN_LOG_LEVEL=2 \
 WORKDIR /app
 COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --timeout 180 --retries 8 -r requirements.txt
 COPY app.py inference.py ./
 COPY templates/ templates/
 COPY models/cat_dog.keras models/cat_dog.keras
